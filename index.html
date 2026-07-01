@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Калькулятор ставок для перевозчика</title>
+    <style>
+        /* ---------- ОБЩИЕ СТИЛИ ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 880px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 40px 35px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        /* ---------- ЗАГОЛОВКИ ---------- */
+        h1 {
+            font-family: 'Century Gothic', 'Segoe UI', sans-serif;
+            font-weight: 700;
+            color: #044944;
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 6px;
+            letter-spacing: -0.3px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 18px;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        /* ---------- ФОРМА ---------- */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-family: 'Century Gothic', 'Segoe UI', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 20px;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            font-weight: 500;
+            background: #f8fafc;
+            transition: 0.25s ease;
+            color: #0f172a;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #044944;
+            box-shadow: 0 0 0 4px rgba(4, 73, 68, 0.12);
+            background: #ffffff;
+        }
+
+        /* Убираем стрелки у number */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* ---------- КНОПКА ---------- */
+        .btn-calc {
+            width: 100%;
+            padding: 18px 10px;
+            background: #044944;
+            color: #ffffff;
+            border: none;
+            border-radius: 60px;
+            font-family: 'Century Gothic', 'Segoe UI', sans-serif;
+            font-weight: 700;
+            font-size: 22px;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 18px rgba(4, 73, 68, 0.25);
+            margin-top: 8px;
+        }
+
+        .btn-calc:hover {
+            background: #03635c;
+            transform: scale(1.01);
+            box-shadow: 0 8px 28px rgba(4, 73, 68, 0.35);
+        }
+
+        .btn-calc:active {
+            transform: scale(0.97);
+        }
+
+        /* ---------- ЗАГРУЗКА (анимированные точки) ---------- */
+        #loadingDots {
+            display: none;
+            text-align: center;
+            padding: 40px 0 20px;
+        }
+
+        #loadingDots .load-text {
+            font-size: 22px;
+            color: #044944;
+            font-family: 'Century Gothic', 'Segoe UI', sans-serif;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            background: #afe4d0;
+            border-radius: 50%;
+            margin: 0 6px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+        .dot:nth-child(3) { animation-delay: 0s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* ---------- РЕЗУЛЬТАТЫ ---------- */
+        .result-block {
+            margin-top: 28px;
+            display: none;
+        }
+
+        .result-block.visible {
+            display: block;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .result-card {
+            background: #f2f2f2;
+            border-radius: 14px;
+            padding: 22px 16px;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .result-card.highlight {
+            background: #afe4d0;
+        }
+
+        .result-card.dark {
+            background: #044944;
+        }
+
+        .result-card.dark .result-label {
+            color: #afe4d0;
+        }
+
+        .result-card.dark .result-number {
+            color: #ffffff;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #475569;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .result-number {
+            font-family: 'Century Gothic', 'Segoe UI', sans-serif;
+            font-weight: 700;
+            font-size: 28px;
+            color: #044944;
+            margin-top: 6px;
+        }
+
+        .result-percent {
+            font-size: 16px;
+            color: #044944;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        /* ---------- РЕКОМЕНДАЦИЯ ---------- */
+        .recommendation {
+            background: #f0fdf4;
+            border-radius: 12px;
+            padding: 18px 22px;
+            border-left: 5px solid #044944;
+            font-size: 18px;
+            color: #1e293b;
+            margin-top: 22px;
+            line-height: 1.5;
+        }
+
+        .recommendation strong {
+            font-family: 'Century Gothic', 'Segoe UI', sans-serif;
+            font-weight: 700;
+            color: #044944;
+        }
+
+        .recommendation .big-number {
+            font-size: 22px;
+        }
+
+        /* ---------- ПЛЕЙСХОЛДЕР / ОШИБКА ---------- */
+        .placeholder-text {
+            font-size: 18px;
+            color: #94a3b8;
+            text-align: center;
+            padding: 40px 0 10px;
+        }
+
+        .error-message {
+            padding: 30px 20px;
+            text-align: center;
+            font-size: 20px;
+            color: #b91c1c;
+            font-weight: 700;
+            background: #fef2f2;
+            border-radius: 12px;
+        }
+
+        /* ---------- ИНФО-БЛОК ---------- */
+        .info-box {
+            margin-top: 28px;
+            padding: 16px 22px;
+            background: #f0fdf4;
+            border-radius: 12px;
+            border-left: 5px solid #044944;
+            font-size: 16px;
+            color: #065f46;
+            line-height: 1.5;
+        }
+
+        .info-box strong {
+            font-family: 'Century Gothic', 'Segoe UI', sans-serif;
+            font-weight: 700;
+        }
+
+        /* ---------- АДАПТИВ ---------- */
+        @media (max-width: 640px) {
+            .container {
+                padding: 24px 18px;
+            }
+            h1 {
+                font-size: 26px;
+            }
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+            .result-number {
+                font-size: 24px;
+            }
+            .btn-calc {
+                font-size: 19px;
+                padding: 16px;
+            }
+            .recommendation {
+                font-size: 16px;
+                padding: 14px 16px;
+            }
+            .recommendation .big-number {
+                font-size: 19px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 16px 12px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+            input[type="number"] {
+                font-size: 17px;
+                padding: 14px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>💰 Калькулятор ставок</h1>
+    <p class="subtitle">Рассчитайте оптимальную ставку для перевозчика</p>
+
+    <!-- Поля ввода -->
+    <div class="form-group">
+        <label for="customerPrice">💰 Цена заказчика (с НДС 22%)</label>
+        <input type="number" id="customerPrice" value="100000" step="1000" min="0" />
+    </div>
+
+    <div class="form-group">
+        <label for="profitMargin">📊 Желаемая маржинальность (%)</label>
+        <input type="number" id="profitMargin" value="15" step="0.5" min="0" max="100" />
+    </div>
+
+    <button class="btn-calc" onclick="runCalculator()">Рассчитать</button>
+
+    <!-- Загрузка -->
+    <div id="loadingDots">
+        <div class="load-text">⏳ Идёт расчёт</div>
+        <div>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+        </div>
+    </div>
+
+    <!-- Результаты -->
+    <div class="result-block" id="resultBlock">
+        <div id="resultContent"></div>
+    </div>
+
+    <!-- Приглашение (показывается, если ещё нет результата) -->
+    <div class="placeholder-text" id="placeholderText">
+        Введите данные и нажмите «Рассчитать»
+    </div>
+
+    <!-- Подсказка -->
+    <div class="info-box">
+        <strong>💡 Как это работает:</strong> Калькулятор очищает цену заказчика от НДС (22%), вычитает вашу желаемую маржинальность и показывает, сколько вы можете предложить перевозчику.
+    </div>
+
+</div>
+
+<script>
+    // ---------- ФОРМАТИРОВАНИЕ ЧИСЕЛ ----------
+    function formatNumber(num) {
+        return num.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    // ---------- ОСНОВНАЯ ФУНКЦИЯ ----------
+    function runCalculator() {
+        // Считываем значения
+        var price = parseFloat(document.getElementById('customerPrice').value) || 0;
+        var margin = parseFloat(document.getElementById('profitMargin').value) || 0;
+
+        // Элементы DOM
+        var resultBlock = document.getElementById('resultBlock');
+        var resultContent = document.getElementById('resultContent');
+        var placeholder = document.getElementById('placeholderText');
+        var loading = document.getElementById('loadingDots');
+
+        // Скрываем старые результаты, показываем загрузку
+        resultBlock.className = 'result-block';
+        placeholder.style.display = 'none';
+        loading.style.display = 'block';
+
+        // Имитация загрузки (0.8 с)
+        setTimeout(function() {
+            loading.style.display = 'none';
+
+            // Проверка на ошибки
+            if (price <= 0 || margin <= 0) {
+                resultBlock.className = 'result-block visible';
+                resultContent.innerHTML =
+                    '<div class="error-message">⚠️ Пожалуйста, введите положительные числа</div>';
+                return;
+            }
+
+            // ---------- РАСЧЁТЫ ----------
+            var withoutVAT = price / 1.22;               // цена без НДС
+            var income = price * (margin / 100);         // ваш доход (маржинальность)
+            var carrierRate = withoutVAT - income;       // ставка перевозчика без НДС
+            var carrierRateWithVAT = carrierRate * 1.22; // ставка перевозчика с НДС 22%
+
+            // ---------- ФОРМИРУЕМ HTML РЕЗУЛЬТАТА ----------
+            var html = '';
+            html += '<div class="result-grid">';
+
+            // Карточка 1: цена без НДС
+            html += '<div class="result-card">';
+            html += '  <div class="result-label">💰 Цена заказчика без НДС</div>';
+            html += '  <div class="result-number">' + formatNumber(withoutVAT) + ' ₽</div>';
+            html += '</div>';
+
+            // Карточка 2: ваш доход (выделена)
+            html += '<div class="result-card highlight">';
+            html += '  <div class="result-label">💰 Ваш доход</div>';
+            html += '  <div class="result-number">' + formatNumber(income) + ' ₽</div>';
+            html += '  <div class="result-percent">(' + margin + '%)</div>';
+            html += '</div>';
+
+            // Карточка 3: ставка перевозчика без НДС
+            html += '<div class="result-card">';
+            html += '  <div class="result-label">🚚 Ставка перевозчика без НДС</div>';
+            html += '  <div class="result-number">' + formatNumber(carrierRate) + ' ₽</div>';
+            html += '</div>';
+
+            // Карточка 4: ставка перевозчика с НДС (тёмная)
+            html += '<div class="result-card dark">';
+            html += '  <div class="result-label">🚚 Ставка перевозчика с НДС 22%</div>';
+            html += '  <div class="result-number">' + formatNumber(carrierRateWithVAT) + ' ₽</div>';
+            html += '</div>';
+
+            html += '</div>'; // закрываем .result-grid
+
+            // Рекомендация
+            html += '<div class="recommendation">';
+            html += '  <strong>✅ Рекомендация:</strong> Предложите перевозчику ставку ';
+            html += '  <strong class="big-number">' + formatNumber(carrierRateWithVAT) + ' ₽</strong> (с НДС) — ';
+            html += '  ваш доход составит <strong class="big-number">' + formatNumber(income) + ' ₽</strong> ';
+            html += '  (' + margin + '%) с каждой сделки.';
+            html += '</div>';
+
+            // Вставляем результат и показываем блок
+            resultContent.innerHTML = html;
+            resultBlock.className = 'result-block visible';
+
+        }, 800); // задержка 800 мс
+    }
+</script>
+
+</body>
+</html>
